@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#24364f;color:#fff;font:14px sans-serif}#s{width:420px;height:400px;position:absolute;left:-2000px}#g{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}img{width:100%;display:block}</style><div id="s"></div><div id="g"></div>
+<script type="module">
+const m=await import('../knit3d.js?'+Date.now());const st=new m.Stage(document.getElementById('s'));
+const L=(new URLSearchParams(location.search).get('l')).split(',');
+for(const x of L){const[s,t]=x.split(':');st.clear();st.look(m.SCENES[s].view);m.SCENES[s].run(st,+t||0);st.draw();const d=document.createElement('div'),i=new Image();i.src=st.r.domElement.toDataURL();d.append(x,i);g.append(d)}
+</script>

@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#24364f;color:#fff;font:14px sans-serif}#s{width:420px;height:400px;position:absolute;left:-2000px}#g{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:3px}img{width:100%;display:block}</style><div id="s"></div><div id="g"></div>
+<script type="module">
+const q=new URLSearchParams(location.search);const m=await import('../knit3d.js?'+Date.now());
+document.body.style.setProperty("--n",q.get("n")||4);const st=new m.Stage(document.getElementById('s'));const S=m.SCENES[q.get('s')||'knit'];
+const v=S.view.slice();if(q.has('az'))v[0]=+q.get('az');if(q.has('el'))v[1]=+q.get('el');if(q.has('d'))v[2]=+q.get('d');st.look(v);
+const ts=(q.get('t')||Array.from({length:12},(_,i)=>(S.dur*i/11).toFixed(2)).join(',')).split(',').map(Number);
+for(const t of ts){S.run(st,t);st.draw();const d=document.createElement('div'),i=new Image();i.src=st.r.domElement.toDataURL();d.append(t,i);g.append(d)}
+document.title='ok';
+</script>
