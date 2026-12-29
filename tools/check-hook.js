@@ -1,0 +1,9 @@
+const d = require('../cdata.js'); let bad = 0; const ok = (c, t) => { if (!c) { bad++; console.log('ПЛОХО', t); } };
+const T = new Set(d.CT.map(x => x.id)), Ls = new Set(d.CL.map(x => x.id)), src = require('fs').readFileSync(__dirname + '/../hook3d.js', 'utf8'), durs = {};
+for (const m of src.slice(src.indexOf('export const SCENES')).matchAll(/(\w+): (?:\{ dur: ([\d.]+)|flat|\{ \.\.\.flat)/g)) durs[m[1]] = +(m[2] || 0);
+for (const l of d.CL) { (l.trouble || []).forEach(t => ok(T.has(t), l.id + '→' + t)); if (l.scene) ok(l.scene in durs, 'сцена ' + l.scene); if (l.steps) { l.steps.forEach((s, i) => ok(s[0] === (i ? l.steps[i - 1][1] : 0) && s[1] > s[0], l.id + ' шаг ' + i)); ok(l.steps.at(-1)[1] === durs[l.scene], l.id + ' длина ' + durs[l.scene]); } }
+d.CT.forEach(t => t.scene && ok(t.scene in durs, 'сцена ' + t.scene));
+for (const p of d.CP) { p.need.forEach(n => ok(Ls.has(n), p.id + ' ' + n)); for (const mm of d.HSIZES.filter(m => m >= 2)) for (const h of p.ask ? [36, 48, 56, 64] : [0]) { const g = d.hookG(mm), R = p.make(g, h); let prev = 0;
+  R.forEach((r, i) => { const use = r.ops.reduce((s, k) => s + d.OPS[k][0], 0), n = d.count(r.ops); if (i && p.shape !== 'square') ok(use === prev, `${p.id} ${mm} круг ${i + 1}: берёт ${use}, а было ${prev}`); if (p.shape === 'square') ok(n === 12 * (i + 1), p.id + ' ' + n); prev = n; });
+  if (mm === 4 && (!h || h === 56)) { const c = R.map(r => d.count(r.ops)); console.log(p.t, 'плотность', g, '→', c.length > 14 ? c.slice(0, 9).join(' ') + ' … всего ' + c.length : c.join(' '), typeof p.size === 'function' ? p.size(g, h) : p.size); if (p.id === 'coaster') console.log('  диаметр по окружности', (c.at(-1) * 10 / g / Math.PI).toFixed(1)); if (p.id === 'hat') console.log('  окружность', (Math.max(...c) * 10 / g).toFixed(1)); } } }
+console.log(bad ? bad + ' ошибок' : 'крючок: всё сходится'); process.exit(bad ? 1 : 0);

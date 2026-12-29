@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#24364f;color:#fff;font:14px sans-serif}#s{width:420px;height:420px;position:absolute;left:-2000px}#g{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}img{width:100%;display:block}</style><div id="s"></div><div id="g"></div>
+<script type="module">
+const m=await import('../hook3d.js?'+Date.now()),q=new URLSearchParams(location.search);
+for(const it of (q.get('l')||'sc').split(',')){const [k,a]=it.split(':'),sc=m.SCENES[k],n=+q.get('n')||10,T=a?[+a]:sc.dur?Array.from({length:n},(_,i)=>+(i/(n-1)*sc.dur).toFixed(2)):[0];const st=new m.Stage(document.getElementById('s'));st.look(sc.view);
+for(const t of T){sc.run(st,t);st.draw();const d=document.createElement('div'),i=new Image();i.src=st.r.domElement.toDataURL();d.append(k+' '+t,i);g.append(d)}st.dispose()}
+document.title='ok'</script>

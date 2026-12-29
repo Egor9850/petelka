@@ -19,10 +19,10 @@ const gaugeOf = m => { if (S.gauge[m]) return S.gauge[m]; const y = yarnFor(m), 
 let P = null; // {st, sc, t, a, b, i, play}
 let K3 = null; const load3 = () => K3 ||= import('./knit3d.js');
 function stop3() { if (!P) return; cancelAnimationFrame(P.raf); P.dead = 1; P.st && P.st.dispose(); P = null; try { speechSynthesis.cancel(); } catch { } }
-async function mount3(name, steps) {
+async function mount3(name, steps, mod) {
   const el = $('.stage'), me = P = { i: 0, t: 0, play: !matchMedia('(prefers-reduced-motion:reduce)').matches, steps, wait: 0 };
   try {
-    const m = await load3(); if (me.dead) return; me.sc = m.SCENES[name]; me.st = new m.Stage(el); me.st.look(me.sc.view); window.__P = me;
+    const m = await (mod ? import(mod) : load3()); if (me.dead) return; me.sc = m.SCENES[name]; me.st = new m.Stage(el); me.st.look(me.sc.view); window.__P = me;
     if (steps) setStep(0, true); else { me.a = 0; me.b = me.sc.dur; me.sc.run(me.st, 0); }
     let last = 0; const loop = now => {
       if (me.dead) return; me.raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
@@ -44,7 +44,7 @@ function ctl() { const b = $('#play'); if (b && P) b.textContent = P.play ? 'П�
 
 // ---------- кусочки ----------
 const V = c => `<svg class="st" viewBox="0 0 40 34" style="--c:${c}" aria-hidden="true"><path d="M9 6 18 27M31 6 22 27"/></svg>`;
-const LC = { work: '#e8436b', hot: '#dd9a1c', tail: '#3fb6a8' };
+const LC = { work: '#e8436b', hot: '#dd9a1c', tail: '#3fb6a8', old: '#cdbf9f' };
 const legend = l => l ? `<div class="legend">${l.map(([c, t]) => `<span><b style="background:${LC[c]}"></b>${t}</span>`).join('')}</div>` : '';
 const stage = (pin) => `<div class="stage${pin ? ' pin' : ''}"><button class="cam" data-a="cam">Вид сначала</button><span class="tip">Крути пальцем</span></div>`;
 const back = (h, t) => `<div class="pagehead"><button class="back" data-go="${h}"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 2 2 9l7 7"/></svg>${t}</button></div>`;
@@ -63,7 +63,7 @@ function scarf() {
 const R = {
   home() {
     const nx = LESSONS.find(l => !S.done[l.id]), d = LESSONS.filter(l => S.done[l.id]).length;
-    return `<div class="hero"><button class="allc" data-go="courses">Все курсы</button><h1>Вязание</h1><p>${d ? `Пройдено ${d} из ${LESSONS.length}. Шарф растёт.` : 'Научимся вязать спицами с самого нуля.'}</p>${scarf()}</div>
+    return `<div class="hero"><button class="allc" data-go="courses">Все курсы</button><h1>Спицы</h1><p>${d ? `Пройдено ${d} из ${LESSONS.length}. Шарф растёт.` : 'Научимся вязать спицами с самого нуля.'}</p>${scarf()}</div>
     <div class="go">${nx ? `<button class="btn main" data-go="l/${nx.id}"><span>${d ? 'Дальше' : 'Начать'}: ${nx.t}<small>${nx.sub}</small></span><span>${nx.time}</span></button>` : `<button class="btn main" data-go="things"><span>Все уроки пройдены<small>Выбирай, что свяжешь</small></span></button>`}</div>
     <h2>Уроки</h2><ul class="path">${LESSONS.map((l, i) => `<li class="${S.done[l.id] ? 'done' : l === nx ? 'now' : ''}"><button data-go="l/${l.id}">${V(HUE[i % HUE.length] === '#f3e6cf' ? '#c9b48e' : HUE[i % HUE.length])}<span><h3>${l.t}</h3><small>${l.sub}</small></span><i>${S.done[l.id] ? 'готово' : l.time}</i></button></li>`).join('')}</ul>`;
   },
@@ -139,14 +139,14 @@ const NAV = [['home', 'Уроки', 'M4 5l5 14M20 5l-5 14M9 5l3 8 3-8'], ['thing
 const TAB = { l: 'home', p: 'things', e: 'errs', u: 'more', needles: 'more' };
 let lock; async function wake() { try { if (navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch { } }
 function render(keep) {
-  stop3(); stopG(); const h = location.hash.slice(1) || (S.course ? (S.course === 'guitar' ? 'ghome' : 'home') : 'courses'), [r, a] = h.split('/'), f = Object.hasOwn(R, r) ? r : 'courses', y = scrollY, gt = GTAB[f], tab = gt || TAB[f] || f;
-  if (f !== 'courses') { const c = gt ? 'guitar' : 'knit'; if (S.course !== c) { S.course = c; save(); } }
-  app.innerHTML = R[f](a); $('#nav').hidden = f === 'courses'; $('#nav').innerHTML = (gt ? GNAV : NAV).map(n => `<button data-go="${n[0]}"${n[0] === tab ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${n[2]}"/></svg>${n[1]}</button>`).join('');
-  scrollTo(0, keep ? y : 0); const w = f === 'count' || f === 'l' || gt; if (w) wake(); else if (lock) lock.release();
+  stop3(); stopG(); const h = location.hash.slice(1) || (S.course ? ({ guitar: 'ghome', hook: 'chome' }[S.course] || 'home') : 'courses'), [r, a] = h.split('/'), f = Object.hasOwn(R, r) ? r : 'courses', y = scrollY, gt = GTAB[f], ct = CTAB[f], tab = gt || ct || TAB[f] || f;
+  if (f !== 'courses') { const c = gt ? 'guitar' : ct ? 'hook' : 'knit'; if (S.course !== c) { S.course = c; save(); } }
+  app.innerHTML = R[f](a); $('#nav').hidden = f === 'courses'; $('#nav').innerHTML = (gt ? GNAV : ct ? CNAV : NAV).map(n => `<button data-go="${n[0]}"${n[0] === tab ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${n[2]}"/></svg>${n[1]}</button>`).join('');
+  scrollTo(0, keep ? y : 0); const w = f === 'count' || f === 'l' || gt || f === 'cl' || f === 'work'; if (w) wake(); else if (lock) lock.release();
 }
 const go = h => { if (location.hash.slice(1) === h) render(); else location.hash = h; };
 addEventListener('hashchange', () => render());
-document.addEventListener('visibilitychange', () => { if (!document.hidden && /count|^#(l|gl|gs|gc|tuner|rhythm)/.test(location.hash)) wake(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && /count|^#(work|cl|l|gl|gs|gc|tuner|rhythm)/.test(location.hash)) wake(); });
 const cur = () => S.counters.find(x => x.id === S.cur) || S.counters[0];
 function nextStage(c) { c.k++; c.row = 0; toast(c.k >= c.st.length ? 'Вещь связана!' : 'Дальше: ' + c.st[c.k][0]); }
 const A = {
