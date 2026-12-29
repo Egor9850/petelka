@@ -162,7 +162,7 @@ const A = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.go) go(d.go); else if (d.a) A[d.a](b); else if (d.step) setStep(+d.step, true);
+  if (d.go) go(d.go); else if (d.a) A[d.a](b); else if (d.step) { setStep(+d.step, true); const s = $('.stage'); if (s && s.getBoundingClientRect().top < -40) s.scrollIntoView({ behavior: 'smooth' }); } // нажал шаг внизу: вернуться к картинке
   else if (d.t) { S[d.t] = !S[d.t]; b.setAttribute('aria-pressed', S[d.t]); save(); if (d.t === 'voice') { if (S.voice) P?.steps && setStep(P.i, true); else speechSynthesis?.cancel(); } }
   else if (d.cur) { S.cur = d.cur; save(); render(true); }
   else if (d.nd || d.mm) { if (d.nd) { const n = +d.nd; S.needles = S.needles.includes(n) ? S.needles.filter(x => x !== n) : [...S.needles, n].sort((a, b) => a - b); if (!S.needles.includes(S.mm)) S.mm = 0; } else S.mm = +d.mm; save(); $('#nd').outerHTML = needles(); }

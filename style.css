@@ -25,7 +25,7 @@ button,a.btn{font:inherit;color:inherit;border:0;background:none;cursor:pointer;
 /* сцена */
 .stage{margin:12px -16px 0;background:radial-gradient(120% 90% at 40% 20%,#3a5375,#24364f 60%,#1a2940);position:relative;height:min(92vw,44dvh,430px);min-height:270px;touch-action:pan-y}
 .stage canvas{display:block;width:100%!important;height:100%!important;touch-action:pan-y!important;cursor:grab}
-.stage.pin{position:sticky;top:0;z-index:5}
+
 .stage .tip{position:absolute;right:12px;bottom:8px;color:#c3d0e0;font-size:13px;pointer-events:none}
 .stage .cam{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top)*0);min-width:44px;min-height:44px;color:#fff;background:#0004;border-radius:12px;padding:0 12px;font-size:14px;font-weight:650}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:15px;color:var(--mut)}.legend b{display:inline-block;width:20px;height:9px;border-radius:5px;margin-right:7px}
