@@ -1,0 +1,9 @@
+const g = require('../gdata.js'), m = require('../music.js'); let bad = 0; const ok = (c, t) => { if (!c) { bad++; console.log('ПЛОХО', t); } };
+const PC = { Em: [4, 7, 11], E: [4, 8, 11], Am: [9, 0, 4], A: [9, 1, 4], Dm: [2, 5, 9], D: [2, 6, 9], C: [0, 4, 7], G: [7, 11, 2] };
+for (const c in m.CHORDS) { const s = new Set(m.notesOf(c).filter(x => x).map(x => x % 12)); ok([...s].sort().join() === [...PC[c]].sort().join(), 'ноты ' + c); m.CHORDS[c].f.forEach((f, i) => ok((f > 0) === (m.CHORDS[c].p[i] > 0), c + ' палец на струне ' + (6 - i))); ok(m.notesOf(c).find(x => x) % 12 === PC[c][0], 'бас ' + c); }
+const S = new Map(g.SONGS.map(s => [s.id, s])), T = new Set(g.GT.map(t => t.id));
+for (const l of g.GL) { (l.trouble || []).forEach(t => ok(T.has(t), l.id + ' беда ' + t)); for (const w of l.w || []) { if (w.k === 'song') ok(S.has(w.id), w.id); if (w.k === 'chord') w.c.forEach(c => ok(m.CHORDS[c], c)); if (w.k === 'change') ok(m.CHORDS[w.a] && m.CHORDS[w.b], w.a + w.b); if (w.k === 'strum') ok(g.STRUMS[w.p], w.p); } }
+for (const s of g.SONGS) { const len = s.len || s.n.reduce((a, n) => a + n[1], 0); ok(((len - (s.up || 0)) % s.bar) === 0, s.id + ' такты не сходятся: ' + len); let t = 0; if (!s.len) for (const [n, d] of s.n) { ok(n >= 50 && n <= 68, s.id + ' нота ' + n); t += d; } s.c.forEach(([b, c]) => ok(b < len && m.CHORDS[c], s.id + ' аккорд ' + b));
+  // на сильных долях мелодия должна чаще совпадать с аккордом
+  let hit = 0, all = 0; t = 0; for (const [n, d] of s.n) { if (d >= 1) { const c = s.c.filter(x => x[0] <= t).pop(); if (c) { all += d; if (PC[c[1]].includes(n % 12)) hit += d; } } t += d; } console.log(s.t, 'долей', len, all ? 'созвучно ' + Math.round(100 * hit / all) + '%' : ''); if (all) ok(hit / all > .6, s.id + ' гармония'); }
+for (const k in g.STRUMS) ok(g.STRUMS[k].s.length === 8, k); console.log(bad ? bad + ' ошибок' : 'гитара: всё сходится'); process.exit(bad ? 1 : 0);

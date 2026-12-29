@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#24364f;color:#fff;font:14px sans-serif}#s{width:420px;height:420px;position:absolute;left:-2000px}#g{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}img{width:100%;display:block}</style><div id="s"></div><div id="g"></div><script src="../music.js"></script>
+<script type="module">
+const m=await import('../neck3d.js?'+Date.now());const n=new m.Neck(document.getElementById('s'));
+for(const c of ['Em','E','Am','A','Dm','D','C','G']){n.chord(CHORDS[c],true);n.draw(0);const d=document.createElement('div'),i=new Image();i.src=n.st.r.domElement.toDataURL();d.append(c,i);g.append(d)}
+</script>

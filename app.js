@@ -63,7 +63,7 @@ function scarf() {
 const R = {
   home() {
     const nx = LESSONS.find(l => !S.done[l.id]), d = LESSONS.filter(l => S.done[l.id]).length;
-    return `<div class="hero"><h1>Петелька</h1><p>${d ? `Пройдено ${d} из ${LESSONS.length}. Шарф растёт.` : 'Научимся вязать спицами с самого нуля.'}</p>${scarf()}</div>
+    return `<div class="hero"><button class="allc" data-go="courses">Все курсы</button><h1>Вязание</h1><p>${d ? `Пройдено ${d} из ${LESSONS.length}. Шарф растёт.` : 'Научимся вязать спицами с самого нуля.'}</p>${scarf()}</div>
     <div class="go">${nx ? `<button class="btn main" data-go="l/${nx.id}"><span>${d ? 'Дальше' : 'Начать'}: ${nx.t}<small>${nx.sub}</small></span><span>${nx.time}</span></button>` : `<button class="btn main" data-go="things"><span>Все уроки пройдены<small>Выбирай, что свяжешь</small></span></button>`}</div>
     <h2>Уроки</h2><ul class="path">${LESSONS.map((l, i) => `<li class="${S.done[l.id] ? 'done' : l === nx ? 'now' : ''}"><button data-go="l/${l.id}">${V(HUE[i % HUE.length] === '#f3e6cf' ? '#c9b48e' : HUE[i % HUE.length])}<span><h3>${l.t}</h3><small>${l.sub}</small></span><i>${S.done[l.id] ? 'готово' : l.time}</i></button></li>`).join('')}</ul>`;
   },
@@ -139,13 +139,14 @@ const NAV = [['home', 'Уроки', 'M4 5l5 14M20 5l-5 14M9 5l3 8 3-8'], ['thing
 const TAB = { l: 'home', p: 'things', e: 'errs', u: 'more', needles: 'more' };
 let lock; async function wake() { try { if (navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch { } }
 function render(keep) {
-  stop3(); const [r, a] = (location.hash.slice(1) || 'home').split('/'), f = Object.hasOwn(R, r) ? r : 'home', y = scrollY; app.innerHTML = R[f](a); const tab = TAB[f] || f;
-  $('#nav').innerHTML = NAV.map(n => `<button data-go="${n[0]}"${n[0] === tab ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${n[2]}"/></svg>${n[1]}</button>`).join('');
-  scrollTo(0, keep ? y : 0); if (tab !== 'count' && !['l'].includes(f) && lock) { lock.release(); } if (f === 'l') wake();
+  stop3(); stopG(); const h = location.hash.slice(1) || (S.course ? (S.course === 'guitar' ? 'ghome' : 'home') : 'courses'), [r, a] = h.split('/'), f = Object.hasOwn(R, r) ? r : 'courses', y = scrollY, gt = GTAB[f], tab = gt || TAB[f] || f;
+  if (f !== 'courses') { const c = gt ? 'guitar' : 'knit'; if (S.course !== c) { S.course = c; save(); } }
+  app.innerHTML = R[f](a); $('#nav').hidden = f === 'courses'; $('#nav').innerHTML = (gt ? GNAV : NAV).map(n => `<button data-go="${n[0]}"${n[0] === tab ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${n[2]}"/></svg>${n[1]}</button>`).join('');
+  scrollTo(0, keep ? y : 0); const w = f === 'count' || f === 'l' || gt; if (w) wake(); else if (lock) lock.release();
 }
 const go = h => { if (location.hash.slice(1) === h) render(); else location.hash = h; };
 addEventListener('hashchange', () => render());
-document.addEventListener('visibilitychange', () => { if (!document.hidden && /count|^#l\//.test(location.hash)) wake(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && /count|^#(l|gl|gs|gc|tuner|rhythm)/.test(location.hash)) wake(); });
 const cur = () => S.counters.find(x => x.id === S.cur) || S.counters[0];
 function nextStage(c) { c.k++; c.row = 0; toast(c.k >= c.st.length ? 'Вещь связана!' : 'Дальше: ' + c.st[c.k][0]); }
 const A = {
@@ -170,5 +171,5 @@ document.addEventListener('change', e => {
   const t = e.target; if (t.id === 'gg') { const v = parseFloat(t.value); if (v >= 4 && v <= 45) { S.gauge[mm()] = v; toast('Запомнил. Проекты пересчитаны'); } else { delete S.gauge[mm()]; if (t.value) toast('Нужно число от 4 до 45'); } save(); }
   if (t.dataset.ask) { const v = +t.value, [a, b] = t.dataset.ask === 'mitts' ? [12, 30] : [35, 70]; if (v >= a && v <= b) { S.ask[t.dataset.ask] = v; save(); render(true); } else toast(`Введи число от ${a} до ${b}`); }
 });
-render();
+if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (performance.now() < 15000) location.reload(); }); // вышло обновление: показать сразу
 if ('serviceWorker' in navigator && !location.search.includes('nosw')) navigator.serviceWorker.register('sw.js').catch(() => { });
